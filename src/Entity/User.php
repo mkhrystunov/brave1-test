@@ -18,11 +18,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null {
-        get {
-            return $this->id;
-        }
-    }
+    private ?int $id = null;
 
     #[ORM\Column(length: 8)]
     #[Assert\NotBlank(message: 'Please enter a login.')]
@@ -40,6 +36,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 8, nullable: true)]
     #[Assert\Length(max: 8, maxMessage: 'The phone cannot be longer than {{ limit }} characters.')]
     private ?string $phone = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
 
     public function getLogin(): ?string
     {
