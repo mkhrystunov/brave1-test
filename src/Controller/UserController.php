@@ -11,14 +11,17 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 #[Route('/v1/api/users')]
+#[IsGranted('ROLE_USER')]
 final class UserController extends AbstractController
 {
     #[Route('/{id:user}', methods: ['GET'])]
+    #[IsGranted('USER_ACCESS', subject: 'user')]
     public function get(User $user): JsonResponse
     {
         return $this->json([
@@ -29,6 +32,7 @@ final class UserController extends AbstractController
     }
 
     #[Route('/', methods: ['POST'])]
+    #[IsGranted('ROLE_ROOT')]
     public function post(
         Request $request,
         SerializerInterface $serializer,
@@ -59,6 +63,7 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id:user}', methods: ['PUT'])]
+    #[IsGranted('USER_ACCESS', subject: 'user')]
     public function put(
         User $user,
         Request $request,
@@ -87,6 +92,7 @@ final class UserController extends AbstractController
         return $this->json(['id' => $user->getId()]);
     }
 
+    #[IsGranted('ROLE_ROOT')]
     #[Route('/{id:user}', methods: ['DELETE'])]
     public function delete(User $user, EntityManagerInterface $entityManager): JsonResponse
     {

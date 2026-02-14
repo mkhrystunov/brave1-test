@@ -10,13 +10,22 @@ class AppFixtures extends Fixture
 {
     public function load(ObjectManager $manager): void
     {
-        $user = new User()
-            ->setLogin('user1')
+        $root = new User()
+            ->setLogin('root')
             ->setPhone('12345678')
-            ->setPassword('pass1')
+            ->setRoles(['ROLE_ROOT'])
+            ->setPassword('pass')
         ;
 
-        $manager->persist($user);
+        $manager->persist($root);
+
+        $regular = new User()
+            ->setLogin('regular')
+            ->setPhone('98765432')
+            ->setPassword('pass')
+        ;
+
+        $manager->persist($regular);
 
         $manager->flush();
     }

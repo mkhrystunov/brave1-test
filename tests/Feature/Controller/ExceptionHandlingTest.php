@@ -4,12 +4,25 @@ declare(strict_types=1);
 
 namespace App\Tests\Feature\Controller;
 
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use PHPUnit\Framework\Attributes\Test;
 
 class ExceptionHandlingTest extends WebTestCase
 {
+    private function getAuthHeaders(User $user): array
+    {
+        $jwtManager = self::getContainer()->get(JWTTokenManagerInterface::class);
+        $token = $jwtManager->create($user);
+        return [
+            'HTTP_AUTHORIZATION' => 'Bearer ' . $token,
+            'CONTENT_TYPE' => 'application/json',
+        ];
+    }
+
     #[Test]
     public function testExceptionReturnsInternalServerError(): void
     {
@@ -28,7 +41,24 @@ class ExceptionHandlingTest extends WebTestCase
     public function httpExceptionReturnsCorrectStatusAndMessage(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/v1/api/users/999999');
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+
+        $authUser = new User()
+            ->setLogin('authuser')
+            ->setPhone('11111111')
+            ->setPassword('authpass')
+        ;
+
+        $entityManager->persist($authUser);
+        $entityManager->flush();
+
+        $client->request(
+            'GET',
+            '/v1/api/users/999999',
+            [],
+            [],
+            $this->getAuthHeaders($authUser)
+        );
 
         $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
@@ -42,10 +72,27 @@ class ExceptionHandlingTest extends WebTestCase
     public function httpExceptionWithEmptyMessageReturnsDefaultMessage(): void
     {
         $client = static::createClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+
+        $authUser = new User()
+            ->setLogin('authuser')
+            ->setPhone('11111111')
+            ->setPassword('authpass')
+        ;
+
+        $entityManager->persist($authUser);
+        $entityManager->flush();
 
         // Making a request that would trigger an HTTP exception
         // For example, a malformed request or accessing a route with wrong method
-        $client->request('POST', '/v1/api/users/1', [], [], ['CONTENT_TYPE' => 'application/json'], '');
+        $client->request(
+            'POST',
+            '/v1/api/users/1',
+            [],
+            [],
+            $this->getAuthHeaders($authUser),
+            ''
+        );
 
         $response = $client->getResponse();
 
