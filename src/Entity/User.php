@@ -4,12 +4,15 @@ namespace App\Entity;
 
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
-#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_LOGIN', fields: ['login', 'pass'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_LOGIN', fields: ['login', 'password'])]
+#[UniqueEntity(fields: ['login', 'password'], message: 'login+pass already exist')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -22,15 +25,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     #[ORM\Column(length: 8)]
+    #[Assert\NotBlank(message: 'Please enter a login.')]
+    #[Assert\Length(max: 8, maxMessage: 'The login cannot be longer than {{ limit }} characters.')]
     private ?string $login = null;
 
     /**
      * @var string The hashed password
      */
     #[ORM\Column(name: 'pass', length: 8)]
+    #[Assert\NotBlank(message: 'Please enter a password.')]
+    #[Assert\Length(max: 8, maxMessage: 'The password cannot be longer than {{ limit }} characters.')]
     private ?string $password = null;
 
     #[ORM\Column(length: 8, nullable: true)]
+    #[Assert\Length(max: 8, maxMessage: 'The phone cannot be longer than {{ limit }} characters.')]
     private ?string $phone = null;
 
     public function getLogin(): ?string
